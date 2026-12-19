@@ -18,7 +18,7 @@ Spark группирует записи из CSV по идентификатор
 
 ## Как работает пайплайн
 
-Яндекс Практикум предоставил [описание схемы таблицы](sql/create_table.sql) и параметры подключения к ClickHouse. Самостоятельная часть проекта — создание таблицы, настройка подключения и разработка [DAG `audition_content_analysis`](dags/bookmate_dag.py) в Apache Airflow.
+Яндекс Практикум предоставил описание схемы таблицы, исходя из которой был создан [макет таблицы для загрузки данных](sql/create_table.sql), и параметры подключения к ClickHouse. Самостоятельная часть проекта — создание таблицы, настройка подключения, создание [Spark-приложения](jobs/my_spark_job.py) и разработка [DAG `audition_content_analysis`](dags/bookmate_dag.py) в Apache Airflow.
 
 1. **Поиск файла.** Каждые пять минут `S3KeySensor` проверяет, появился ли в Yandex Object Storage файл `audition_content.csv` за расчётную дату. Если за час файл не появился, проверка завершается с ошибкой и Spark не запускается.
 2. **Расчёт и загрузка.** Задача `run_pyspark` запускает [обработку на PySpark](jobs/my_spark_job.py) в Yandex Data Proc и передаёт ту же дату, которую использовал сенсор. Spark читает найденный CSV и через JDBC записывает результат в таблицу `bookmate_user_aggregate` в ClickHouse.
